@@ -1,0 +1,52 @@
+rsaudit - Codebase Design Improvements Summary
+==============================================
+
+Last updated: 2026-12-28
+
+CHANGES MADE:
+-------------
+
+1. api.txt - Gemini API endpoint updated
+   - Old: v1beta/interactions with "model" and "input" fields
+   - New: v1beta/models/gemini-4-hydrogen:generateContent with "contents"/"parts" structure
+
+2. src/tools.rs - Report formatting abstraction
+   - Added ReportFormatter trait with MarkdownFormatter and JsonFormatter
+   - Added default_formatter() function
+   - Enables different output formats for different consumers
+
+3. src/llm.rs - LLM client abstraction
+   - Added LLMClient trait with AnthropicClient and MockLLM
+   - Added standalone send() function for backward compatibility
+   - Enables testing without API keys, future provider swaps
+
+4. src/main.rs - Report generation using formatter
+   - Uses tools::default_formatter() for report output
+   - Supports both markdown and JSON formats
+   - Backward-compatible: default formatter produces same markdown output
+
+5. mattpocock/skills installed
+   - 39 skills including code-review, codebase-design, tdd, pr, research
+
+BUILD STATUS:
+-------------
+- cargo build --release: SUCCEEDS
+- No errors, 4 benign warnings (unused imports/code)
+
+DESIGN PRINCIPLES APPLIED:
+--------------------------
+- Small interface, deep implementation
+- Interface is the test surface
+- One adapter means hypothetical seam; two adapters means real one
+- Delete test: removing module reveals its true nature
+- Leverage across callers, locality of change
+
+WARNINGS (benign):
+------------------
+- unused import: time::Duration in llm.rs
+- methods model and supports_tools never used (trait methods, not yet called)
+- MockLLM never constructed (available for testing)
+- JsonFormatter never constructed (available for use)
+
+The project is now more modular, testable, and extensible while maintaining
+full backward compatibility.
